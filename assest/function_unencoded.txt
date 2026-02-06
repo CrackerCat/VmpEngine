@@ -1,0 +1,40 @@
+static const uint32_t reg_id_list[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31 };
+static const uint32_t reg_id_count = sizeof(reg_id_list)/sizeof(uint32_t);
+static const uint32_t type_id_count = 2;
+static const uint32_t type_id_list[] = { 14, 4 };
+static const uint32_t branch_id_count = 5;
+uint32_t branch_id_list[] = { 55, 119, 71, 0, 101 };
+static const uint64_t branch_addr_count = 5;
+uint64_t branch_addr_list[] = { 0x1dcb8, 0x1dcf4, 0x1dcc8, 0x42530, 0x1dce4 };
+static const uint32_t inst_id_count = 143;
+uint32_t inst_id_list[] = {
+        6, 0, 0, 0, 0,                                // OP_ALLOC_RETURN
+        51, 0, 0, 0, 29, 31,                          // OP_ALLOC_VSP
+        52, 1, 0, 31, 32, 31,                         // OP_BINARY_IMM       0x1dc98: sub sp, sp, #0x20
+        13, 0, 31, 16, 29, 13, 0, 31, 24, 30,         // OP_SET_FIELD        0x1dc9c: stp x29, x30, [sp, #0x10]
+        52, 4, 0, 31, 16, 29,                         // OP_BINARY_IMM       0x1dca0: add x29, sp, #0x10
+        13, 1, 29, 4294967292, 0,                     // OP_SET_FIELD        0x1dca4: stur w0, [x29, #-4]
+        13, 1, 31, 8, 1,                              // OP_SET_FIELD        0x1dca8: str w1, [sp, #8]
+        13, 1, 31, 4, 4294967295,                     // OP_SET_FIELD        0x1dcac: str wzr, [sp, #4]
+        13, 1, 31, 0, 4294967295,                     // OP_SET_FIELD        0x1dcb0: str wzr, [sp]
+        17, 0,                                        // OP_BRANCH           0x1dcb4: b 0x1dcb8
+        11, 1, 31, 0, 8,                              // OP_GET_FIELD        0x1dcb8: ldr w8, [sp]
+        52, 65, 0, 8, 5, 8,                           // OP_BINARY_IMM       0x1dcbc: subs w8, w8, #5
+        53, 10, 1,                                    // OP_BRANCH_IF_CC     0x1dcc0: b.ge 0x1dcf4
+        17, 2,                                        // OP_BRANCH           0x1dcc4: b 0x1dcc8
+        11, 1, 29, 4294967292, 0,                     // OP_GET_FIELD        0x1dcc8: ldur w0, [x29, #-4]
+        11, 1, 31, 8, 1,                              // OP_GET_FIELD        0x1dccc: ldr w1, [sp, #8]
+        55, 3,                                        // OP_BL               0x1dcd0: bl 0x42530
+        11, 1, 31, 4, 8,                              // OP_GET_FIELD        0x1dcd4: ldr w8, [sp, #4]
+        1, 4, 1, 8, 0, 8,                             // OP_BINARY           0x1dcd8: add w8, w8, w0
+        13, 1, 31, 4, 8,                              // OP_SET_FIELD        0x1dcdc: str w8, [sp, #4]
+        17, 4,                                        // OP_BRANCH           0x1dce0: b 0x1dce4
+        11, 1, 31, 0, 8,                              // OP_GET_FIELD        0x1dce4: ldr w8, [sp]
+        52, 4, 0, 8, 1, 8,                            // OP_BINARY_IMM       0x1dce8: add w8, w8, #1
+        13, 1, 31, 0, 8,                              // OP_SET_FIELD        0x1dcec: str w8, [sp]
+        17, 0,                                        // OP_BRANCH           0x1dcf0: b 0x1dcb8
+        11, 1, 31, 4, 0,                              // OP_GET_FIELD        0x1dcf4: ldr w0, [sp, #4]
+        11, 0, 31, 16, 29, 11, 0, 31, 24, 30,         // OP_GET_FIELD        0x1dcf8: ldp x29, x30, [sp, #0x10]
+        52, 4, 0, 31, 32, 31,                         // OP_BINARY_IMM       0x1dcfc: add sp, sp, #0x20
+        16, 1, 0,                                     // OP_RETURN           0x1dd00: ret
+};
