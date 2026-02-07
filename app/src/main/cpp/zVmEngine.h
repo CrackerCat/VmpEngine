@@ -73,8 +73,8 @@ struct VMContext {
     uint32_t     inst_count;       // 指令数量
     uint32_t*    instructions;     // 指令数组
     uint32_t     branch_count;     // 分支表项数
-    uint32_t*    branches;         // 分支表 branch_list[branchId]=targetPc
-    uint64_t*    ext_list;         //
+    uint32_t*    branch_id_list;         // 分支表 branch_list[branchId]=targetPc
+    uint64_t*    branch_addr_list;         //
 
     uint32_t     pc;               // 程序计数器
     uint32_t     branch_id;        // 当前分支 ID

@@ -452,8 +452,8 @@ uint64_t zVmEngine::execute(
     uint32_t instCount,
     uint32_t* instructions,
     uint32_t branchCount,
-    uint32_t* branches,
-    uint64_t* ext_list
+    uint32_t* branch_id_list,
+    uint64_t* branch_addr_list
 ) {
     if (instCount == 0 || instructions == nullptr) return 0;
 
@@ -469,8 +469,8 @@ uint64_t zVmEngine::execute(
     ctx_.inst_count = instCount;
     ctx_.instructions = instructions;
     ctx_.branch_count = branchCount;
-    ctx_.branches = branches;
-    ctx_.ext_list = ext_list;
+    ctx_.branch_id_list = branch_id_list;
+    ctx_.branch_addr_list = branch_addr_list;
     ctx_.pc = 0;
     ctx_.branch_id = 0;
     ctx_.saved_branch_id = 0;

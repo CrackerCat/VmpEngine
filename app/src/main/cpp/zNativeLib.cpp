@@ -34,21 +34,21 @@ extern "C" int fun_for_add(int a, int b) {
 };
 
 // 这里手动构造一下函数列表
-static uint64_t ext_list[] = {
+static uint64_t branch_addr_list[] = {
     (uint64_t)nullptr,
     (uint64_t)nullptr,
     (uint64_t)nullptr,
     (uint64_t)fun_add,
     (uint64_t)nullptr,
 };
-
+static const uint32_t branch_addr_count = 5;
 
 struct VmProgramData {
     std::vector<uint32_t> reg_id_list;
     std::vector<uint32_t> type_id_list;
     std::vector<uint32_t> branch_id_list;
     std::vector<uint32_t> inst_id_list;
-    std::vector<uint64_t> branch_addr_runtime;
+    std::vector<uint64_t> branch_addr_list;
 };
 
 // 从候选路径加载 function_unencoded.txt，并转换为运行时程序数据结构。
@@ -79,13 +79,11 @@ static bool loadProgramFromUnencodedTxt(VmProgramData& program) {
     program.type_id_list = function.typeIdList();
     program.branch_id_list = function.branchIdList();
     program.inst_id_list = function.instIdList();
-    program.branch_addr_runtime = function.buildRuntimeBranchAddrList(ext_list, sizeof(ext_list) / sizeof(ext_list[0]));
     return true;
 }
 
-
 static const uint32_t reg_id_list[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31 };
-static const uint32_t reg_id_count = sizeof(reg_id_list)/sizeof(uint32_t);
+static const uint32_t reg_id_count = 32;
 static const uint32_t type_id_count = 2;
 static const uint32_t type_id_list[] = { 14, 4 };
 static const uint32_t branch_id_count = 5;
@@ -139,56 +137,54 @@ void __attribute__((constructor)) init_(void){
         program.type_id_list.assign(type_id_list, type_id_list + type_id_count);
         program.branch_id_list.assign(branch_id_list, branch_id_list + branch_id_count);
         program.inst_id_list.assign(inst_id_list, inst_id_list + inst_id_count);
+        program.branch_addr_list.assign(branch_addr_list, branch_addr_list + branch_addr_count);
     }
 
-    const uint32_t runtime_reg_count = static_cast<uint32_t>(program.reg_id_list.size());
-    const uint32_t runtime_type_count = static_cast<uint32_t>(program.type_id_list.size());
-    const uint32_t runtime_branch_count = static_cast<uint32_t>(program.branch_id_list.size());
-    const uint32_t runtime_inst_count = static_cast<uint32_t>(program.inst_id_list.size());
+    const uint32_t runtime_reg_id_count = static_cast<uint32_t>(program.reg_id_list.size());
+    const uint32_t runtime_type_id_count = static_cast<uint32_t>(program.type_id_list.size());
+    const uint32_t runtime_branch_id_count = static_cast<uint32_t>(program.branch_id_list.size());
+    const uint32_t runtime_inst_id_count = static_cast<uint32_t>(program.inst_id_list.size());
 
     LOGI("program counts: reg=%u type=%u branch=%u inst=%u",
-         runtime_reg_count,
-         runtime_type_count,
-         runtime_branch_count,
-         runtime_inst_count);
+         runtime_reg_id_count,
+         runtime_type_id_count,
+         runtime_branch_id_count,
+         runtime_inst_id_count);
 
-    std::vector<VMRegSlot> register_decode_list(runtime_reg_count);
-    for (uint32_t i = 0; i < runtime_reg_count; i++) {
+    std::vector<VMRegSlot> register_decode_list(runtime_reg_id_count);
+    for (uint32_t i = 0; i < runtime_reg_id_count; i++) {
         register_decode_list[i] = VMRegSlot{};
         register_decode_list[i].value = 0;
         register_decode_list[i].ownership = 0;
     }
 
-    if (runtime_reg_count > 0) {
+    if (runtime_reg_id_count > 0) {
         register_decode_list[0].value = 2;   // w0 第一个参数
     }
-    if (runtime_reg_count > 1) {
+    if (runtime_reg_id_count > 1) {
         register_decode_list[1].value = 4;   // w1 第二个参数
     }
 
     zTypeSystem typeManager;
 
-    std::vector<TypeObject*> type_decode_list(runtime_type_count, nullptr);
-    for (uint32_t i = 0; i < runtime_type_count; i++) {
+    std::vector<TypeObject*> type_decode_list(runtime_type_id_count, nullptr);
+    for (uint32_t i = 0; i < runtime_type_id_count; i++) {
         type_decode_list[i] = typeManager.createFromCode(program.type_id_list[i]);
     }
 
-    if (!program.branch_addr_runtime.empty()) {
-        LOGI("runtime branch_addr_list built, size=%u", static_cast<uint32_t>(program.branch_addr_runtime.size()));
-    }
 
     zVmEngine engine;
     result = engine.execute(
             &result,
-            runtime_reg_count,
+            runtime_reg_id_count,
             register_decode_list.data(),
-            runtime_type_count,
+            runtime_type_id_count,
             type_decode_list.data(),
-            runtime_inst_count,
+            runtime_inst_id_count,
             program.inst_id_list.data(),
-            runtime_branch_count,
+            runtime_branch_id_count,
             program.branch_id_list.data(),
-            ext_list
+            program.branch_addr_list.data()
     );
 
     LOGD("结果: %d", result);
